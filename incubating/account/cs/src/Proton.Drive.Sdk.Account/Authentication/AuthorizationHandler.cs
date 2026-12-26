@@ -14,6 +14,8 @@ internal sealed class AuthorizationHandler(ProtonApiSession session) : Delegatin
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
+        // A retry sends the same request again, which already has the header.
+        request.Headers.Remove(SessionIdHeaderName);
         request.Headers.Add(SessionIdHeaderName, _session.SessionId.ToString());
 
         var (accessToken, _) = await _session.TokenCredential.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false);
